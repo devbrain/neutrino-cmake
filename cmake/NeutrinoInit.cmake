@@ -34,7 +34,7 @@ set(NEUTRINO_CMAKE_DIR "${NEUTRINO_CMAKE_DIR}" CACHE INTERNAL
 )
 
 # Version of neutrino-cmake
-set(NEUTRINO_CMAKE_VERSION "1.0.0")
+set(NEUTRINO_CMAKE_VERSION "1.0.0" CACHE INTERNAL "Version of neutrino-cmake")
 
 # -----------------------------------------------------------------------------
 # Include Core Modules

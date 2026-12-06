@@ -20,6 +20,11 @@ option(NEUTRINO_WARNINGS_AS_ERRORS
 # -----------------------------------------------------------------------------
 # Warning Flag Definitions
 # -----------------------------------------------------------------------------
+# The lists are cached (INTERNAL) so that every directory sees them: this file
+# is processed once per configure (include_guard(GLOBAL)), by whichever
+# directory includes it first, and a plain variable would exist only in that
+# directory and the ones below it. neutrino_target_warnings() reads the lists
+# from its caller's scope.
 
 # MSVC warnings
 set(NEUTRINO_WARNINGS_MSVC
@@ -46,12 +51,8 @@ set(NEUTRINO_WARNINGS_MSVC
     /w14928             # Illegal copy-initialization
     /wd4251             # Disable DLL interface warning for STL types
     /wd5285             # doctest specializes std::tuple (N5014); third-party header, not ours
+    CACHE INTERNAL "MSVC warning flags"
 )
-
-# Add /WX if warnings as errors is enabled
-if(NEUTRINO_WARNINGS_AS_ERRORS)
-    list(APPEND NEUTRINO_WARNINGS_MSVC /WX)
-endif()
 
 # GCC and Clang common warnings (C++ compatible)
 set(NEUTRINO_WARNINGS_GNU_CLANG_CXX
@@ -71,6 +72,7 @@ set(NEUTRINO_WARNINGS_GNU_CLANG_CXX
     -Wformat=2                  # Format string issues
     -Wimplicit-fallthrough      # Fallthrough in switch without annotation
     -Wmisleading-indentation    # Indentation implies blocks that don't exist
+    CACHE INTERNAL "GCC and Clang C++ warning flags"
 )
 
 # GCC and Clang common warnings (C compatible - no C++-only flags)
@@ -87,6 +89,7 @@ set(NEUTRINO_WARNINGS_GNU_CLANG_C
     -Wformat=2
     -Wimplicit-fallthrough
     -Wmisleading-indentation
+    CACHE INTERNAL "GCC and Clang C warning flags"
 )
 
 # GCC-specific warnings (C++)
@@ -97,6 +100,7 @@ set(NEUTRINO_WARNINGS_GCC_CXX
     -Wlogical-op                # Suspicious uses of logical operators
     -Wuseless-cast              # Useless casts
     -Wsuggest-override          # Suggest override for virtual functions
+    CACHE INTERNAL "GCC C++ warning flags"
 )
 
 # GCC-specific warnings (C)
@@ -105,6 +109,7 @@ set(NEUTRINO_WARNINGS_GCC_C
     -Wduplicated-cond
     -Wduplicated-branches
     -Wlogical-op
+    CACHE INTERNAL "GCC C warning flags"
 )
 
 # Clang-specific warnings (C++)
@@ -113,22 +118,25 @@ set(NEUTRINO_WARNINGS_CLANG_CXX
     -Wmost                      # Enable most warnings
     -Wno-c++98-compat           # Don't warn about C++98 incompatibility
     -Wno-c++98-compat-pedantic  # Don't warn about C++98 incompatibility (pedantic)
+    CACHE INTERNAL "Clang C++ warning flags"
 )
 
 # Clang-specific warnings (C)
 set(NEUTRINO_WARNINGS_CLANG_C
     ${NEUTRINO_WARNINGS_GNU_CLANG_C}
     -Wmost
+    CACHE INTERNAL "Clang C warning flags"
 )
 
 # Legacy variable names for compatibility
-set(NEUTRINO_WARNINGS_GNU_CLANG ${NEUTRINO_WARNINGS_GNU_CLANG_CXX})
-set(NEUTRINO_WARNINGS_GCC ${NEUTRINO_WARNINGS_GCC_CXX})
-set(NEUTRINO_WARNINGS_CLANG ${NEUTRINO_WARNINGS_CLANG_CXX})
+set(NEUTRINO_WARNINGS_GNU_CLANG ${NEUTRINO_WARNINGS_GNU_CLANG_CXX} CACHE INTERNAL "GCC and Clang C++ warning flags")
+set(NEUTRINO_WARNINGS_GCC ${NEUTRINO_WARNINGS_GCC_CXX} CACHE INTERNAL "GCC C++ warning flags")
+set(NEUTRINO_WARNINGS_CLANG ${NEUTRINO_WARNINGS_CLANG_CXX} CACHE INTERNAL "Clang C++ warning flags")
 
 # Clang with thread safety analysis
 set(NEUTRINO_WARNINGS_CLANG_THREAD_SAFETY
     -Wthread-safety             # Thread safety analysis
+    CACHE INTERNAL "Clang thread safety analysis flags"
 )
 
 # -----------------------------------------------------------------------------

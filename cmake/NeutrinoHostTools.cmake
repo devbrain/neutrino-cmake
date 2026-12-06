@@ -16,10 +16,11 @@ include(ExternalProject)
 # Host Tools Directory
 # -----------------------------------------------------------------------------
 
-# Directory where host tools are built/found
-if(NOT NEUTRINO_HOST_TOOLS_DIR)
-    set(NEUTRINO_HOST_TOOLS_DIR "${CMAKE_BINARY_DIR}/host-tools")
-endif()
+# Directory where host tools are built/found. Cached so that every directory
+# sees it: this file is processed once per configure (include_guard(GLOBAL)), by
+# whichever directory includes it first.
+set(NEUTRINO_HOST_TOOLS_DIR "${CMAKE_BINARY_DIR}/host-tools" CACHE PATH
+    "Directory where host tools are built")
 
 # List of registered host tools
 set(NEUTRINO_HOST_TOOLS "" CACHE INTERNAL "List of host tools")

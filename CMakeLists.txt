@@ -94,6 +94,27 @@ if(NEUTRINO_CMAKE_BUILD_TESTS)
             -S "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tests/doctest"
             -B "${CMAKE_CURRENT_BINARY_DIR}/test-fetch-doctest"
     )
+
+    # -------------------------------------------------------------------------
+    # Test 5: What the modules publish is seen outside the directory that
+    # processed them (include_guard(GLOBAL))
+    # -------------------------------------------------------------------------
+    # A fresh cache each run: values cached by an earlier run would hide the bug
+    add_test(
+        NAME "module_results_clean"
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_CURRENT_BINARY_DIR}/test-scopes"
+    )
+    add_test(
+        NAME "module_results_visible_everywhere"
+        COMMAND ${CMAKE_COMMAND}
+            -DNEUTRINO_CMAKE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/cmake
+            -DNEUTRINO_ENABLE_ASAN=ON
+            -S "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tests/scopes"
+            -B "${CMAKE_CURRENT_BINARY_DIR}/test-scopes"
+    )
+    set_tests_properties(module_results_clean PROPERTIES FIXTURES_SETUP scopes_fresh)
+    set_tests_properties(module_results_visible_everywhere PROPERTIES FIXTURES_REQUIRED scopes_fresh)
+
     add_test(NAME local_ci_runner
         COMMAND ${Python3_EXECUTABLE} -m unittest discover
             -s "${CMAKE_CURRENT_SOURCE_DIR}/scripts/tests" -v

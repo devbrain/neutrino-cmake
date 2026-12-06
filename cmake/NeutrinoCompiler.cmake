@@ -105,34 +105,38 @@ endif()
 # -----------------------------------------------------------------------------
 # Architecture Detection
 # -----------------------------------------------------------------------------
+# Like everything this file detects, the results are cached (INTERNAL) so that
+# every directory sees them: the file is processed once per configure
+# (include_guard(GLOBAL)), by whichever directory includes it first, and a plain
+# variable would exist only in that directory and the ones below it.
 
-set(NEUTRINO_ARCH_X86 OFF)
-set(NEUTRINO_ARCH_X64 OFF)
-set(NEUTRINO_ARCH_ARM OFF)
-set(NEUTRINO_ARCH_ARM64 OFF)
-set(NEUTRINO_ARCH_WASM OFF)
+set(NEUTRINO_ARCH_X86 OFF CACHE INTERNAL "")
+set(NEUTRINO_ARCH_X64 OFF CACHE INTERNAL "")
+set(NEUTRINO_ARCH_ARM OFF CACHE INTERNAL "")
+set(NEUTRINO_ARCH_ARM64 OFF CACHE INTERNAL "")
+set(NEUTRINO_ARCH_WASM OFF CACHE INTERNAL "")
 
 if(NEUTRINO_PLATFORM_EMSCRIPTEN)
-    set(NEUTRINO_ARCH_WASM ON)
-    set(NEUTRINO_ARCH_NAME "WebAssembly")
+    set(NEUTRINO_ARCH_WASM ON CACHE INTERNAL "")
+    set(NEUTRINO_ARCH_NAME "WebAssembly" CACHE INTERNAL "")
 elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|ARM64|arm64")
-        set(NEUTRINO_ARCH_ARM64 ON)
-        set(NEUTRINO_ARCH_NAME "ARM64")
+        set(NEUTRINO_ARCH_ARM64 ON CACHE INTERNAL "")
+        set(NEUTRINO_ARCH_NAME "ARM64" CACHE INTERNAL "")
     else()
-        set(NEUTRINO_ARCH_X64 ON)
-        set(NEUTRINO_ARCH_NAME "x86_64")
+        set(NEUTRINO_ARCH_X64 ON CACHE INTERNAL "")
+        set(NEUTRINO_ARCH_NAME "x86_64" CACHE INTERNAL "")
     endif()
 elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "arm|ARM")
-        set(NEUTRINO_ARCH_ARM ON)
-        set(NEUTRINO_ARCH_NAME "ARM")
+        set(NEUTRINO_ARCH_ARM ON CACHE INTERNAL "")
+        set(NEUTRINO_ARCH_NAME "ARM" CACHE INTERNAL "")
     else()
-        set(NEUTRINO_ARCH_X86 ON)
-        set(NEUTRINO_ARCH_NAME "x86")
+        set(NEUTRINO_ARCH_X86 ON CACHE INTERNAL "")
+        set(NEUTRINO_ARCH_NAME "x86" CACHE INTERNAL "")
     endif()
 else()
-    set(NEUTRINO_ARCH_NAME "Unknown")
+    set(NEUTRINO_ARCH_NAME "Unknown" CACHE INTERNAL "")
 endif()
 
 # -----------------------------------------------------------------------------
@@ -168,16 +172,16 @@ endif()
 # -----------------------------------------------------------------------------
 
 # Detect if this is a debug build
-set(NEUTRINO_DEBUG_BUILD OFF)
+set(NEUTRINO_DEBUG_BUILD OFF CACHE INTERNAL "")
 if(CMAKE_BUILD_TYPE MATCHES "Debug" OR CMAKE_BUILD_TYPE STREQUAL "")
-    set(NEUTRINO_DEBUG_BUILD ON)
+    set(NEUTRINO_DEBUG_BUILD ON CACHE INTERNAL "")
 endif()
 
 # Multi-config generator detection (Visual Studio, Ninja Multi-Config, Xcode)
-set(NEUTRINO_MULTI_CONFIG OFF)
+set(NEUTRINO_MULTI_CONFIG OFF CACHE INTERNAL "")
 get_property(_is_multi_config GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
 if(_is_multi_config)
-    set(NEUTRINO_MULTI_CONFIG ON)
+    set(NEUTRINO_MULTI_CONFIG ON CACHE INTERNAL "")
 endif()
 unset(_is_multi_config)
 
@@ -189,14 +193,16 @@ unset(_is_multi_config)
 include(CheckCXXCompilerFlag)
 
 # LTO (Link Time Optimization) support
-set(NEUTRINO_LTO_SUPPORTED OFF)
+set(_lto_supported OFF)
 if(NOT NEUTRINO_PLATFORM_EMSCRIPTEN)
     include(CheckIPOSupported OPTIONAL RESULT_VARIABLE _ipo_module_found)
     if(_ipo_module_found)
-        check_ipo_supported(RESULT NEUTRINO_LTO_SUPPORTED LANGUAGES CXX)
+        check_ipo_supported(RESULT _lto_supported LANGUAGES CXX)
     endif()
     unset(_ipo_module_found)
 endif()
+set(NEUTRINO_LTO_SUPPORTED ${_lto_supported} CACHE INTERNAL "")
+unset(_lto_supported)
 
 # -----------------------------------------------------------------------------
 # Utility Functions

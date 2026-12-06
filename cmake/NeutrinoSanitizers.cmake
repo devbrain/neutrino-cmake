@@ -11,23 +11,28 @@ include_guard(GLOBAL)
 # Sanitizer Availability Detection
 # -----------------------------------------------------------------------------
 
+# The results of this file are cached (INTERNAL) so that every directory sees
+# them: the file is processed once per configure (include_guard(GLOBAL)), by
+# whichever directory includes it first, and a plain variable would exist only
+# in that directory and the ones below it.
+
 # Sanitizers are not available on all platforms
-set(NEUTRINO_SANITIZERS_AVAILABLE ON)
+set(NEUTRINO_SANITIZERS_AVAILABLE ON CACHE INTERNAL "ON if any sanitizer is supported")
 
 if(NEUTRINO_COMPILER_IS_MSVC)
     # MSVC has limited sanitizer support (ASan only, and only recent versions)
     if(MSVC_VERSION LESS 1928)  # VS 2019 16.8+
-        set(NEUTRINO_SANITIZERS_AVAILABLE OFF)
+        set(NEUTRINO_SANITIZERS_AVAILABLE OFF CACHE INTERNAL "ON if any sanitizer is supported")
     endif()
 elseif(NEUTRINO_PLATFORM_EMSCRIPTEN)
     # Emscripten has limited sanitizer support
-    set(NEUTRINO_SANITIZERS_AVAILABLE OFF)
+    set(NEUTRINO_SANITIZERS_AVAILABLE OFF CACHE INTERNAL "ON if any sanitizer is supported")
 endif()
 
 # MSan is only available with Clang (not AppleClang)
-set(NEUTRINO_MSAN_AVAILABLE OFF)
+set(NEUTRINO_MSAN_AVAILABLE OFF CACHE INTERNAL "ON if MSan is supported")
 if(NEUTRINO_COMPILER_IS_CLANG AND NOT NEUTRINO_COMPILER_IS_APPLECLANG)
-    set(NEUTRINO_MSAN_AVAILABLE ON)
+    set(NEUTRINO_MSAN_AVAILABLE ON CACHE INTERNAL "ON if MSan is supported")
 endif()
 
 # -----------------------------------------------------------------------------
@@ -94,50 +99,57 @@ endif()
 # Sanitizer Flags
 # -----------------------------------------------------------------------------
 
-set(NEUTRINO_SANITIZER_COMPILE_FLAGS "")
-set(NEUTRINO_SANITIZER_LINK_FLAGS "")
+set(_neutrino_sanitizer_compile_flags "")
+set(_neutrino_sanitizer_link_flags "")
 
 if(NEUTRINO_COMPILER_IS_MSVC)
     # MSVC sanitizer flags
     if(NEUTRINO_ENABLE_ASAN)
-        list(APPEND NEUTRINO_SANITIZER_COMPILE_FLAGS /fsanitize=address)
+        list(APPEND _neutrino_sanitizer_compile_flags /fsanitize=address)
         # MSVC ASan doesn't need special link flags
     endif()
 else()
     # GCC/Clang sanitizer flags
     if(NEUTRINO_ENABLE_ASAN)
-        list(APPEND NEUTRINO_SANITIZER_COMPILE_FLAGS
+        list(APPEND _neutrino_sanitizer_compile_flags
             -fsanitize=address
             -fno-omit-frame-pointer
         )
-        list(APPEND NEUTRINO_SANITIZER_LINK_FLAGS -fsanitize=address)
+        list(APPEND _neutrino_sanitizer_link_flags -fsanitize=address)
     endif()
 
     if(NEUTRINO_ENABLE_UBSAN)
-        list(APPEND NEUTRINO_SANITIZER_COMPILE_FLAGS
+        list(APPEND _neutrino_sanitizer_compile_flags
             -fsanitize=undefined
             -fno-omit-frame-pointer
         )
-        list(APPEND NEUTRINO_SANITIZER_LINK_FLAGS -fsanitize=undefined)
+        list(APPEND _neutrino_sanitizer_link_flags -fsanitize=undefined)
     endif()
 
     if(NEUTRINO_ENABLE_TSAN)
-        list(APPEND NEUTRINO_SANITIZER_COMPILE_FLAGS
+        list(APPEND _neutrino_sanitizer_compile_flags
             -fsanitize=thread
             -fno-omit-frame-pointer
         )
-        list(APPEND NEUTRINO_SANITIZER_LINK_FLAGS -fsanitize=thread)
+        list(APPEND _neutrino_sanitizer_link_flags -fsanitize=thread)
     endif()
 
     if(NEUTRINO_ENABLE_MSAN)
-        list(APPEND NEUTRINO_SANITIZER_COMPILE_FLAGS
+        list(APPEND _neutrino_sanitizer_compile_flags
             -fsanitize=memory
             -fno-omit-frame-pointer
             -fsanitize-memory-track-origins=2
         )
-        list(APPEND NEUTRINO_SANITIZER_LINK_FLAGS -fsanitize=memory)
+        list(APPEND _neutrino_sanitizer_link_flags -fsanitize=memory)
     endif()
 endif()
+
+set(NEUTRINO_SANITIZER_COMPILE_FLAGS "${_neutrino_sanitizer_compile_flags}" CACHE INTERNAL
+    "Compile flags for enabled sanitizers")
+set(NEUTRINO_SANITIZER_LINK_FLAGS "${_neutrino_sanitizer_link_flags}" CACHE INTERNAL
+    "Link flags for enabled sanitizers")
+unset(_neutrino_sanitizer_compile_flags)
+unset(_neutrino_sanitizer_link_flags)
 
 # -----------------------------------------------------------------------------
 # Sanitizer Application Functions
