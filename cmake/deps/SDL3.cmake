@@ -80,4 +80,9 @@ function(neutrino_fetch_SDL3)
     elseif(TARGET SDL3-static)
         neutrino_suppress_warnings(SDL3-static)
     endif()
+    # The libraries take their headers from SDL3::Headers: its include
+    # directories are the ones consumers compile against
+    if(TARGET SDL3_Headers)
+        neutrino_suppress_warnings(SDL3_Headers)
+    endif()
 endfunction()
