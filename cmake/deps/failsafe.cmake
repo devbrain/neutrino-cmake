@@ -8,8 +8,9 @@ include_guard(GLOBAL)
 
 # failsafe 1.1.0: variadic enforcement, enum type/value fallback, optional enum names,
 # enforcement on std::optional, std::unique_ptr and std::shared_ptr, thread-safe backend
-# swaps, scoped_log_capture for tests, and type names under a clangd that emulates GCC.
-set(NEUTRINO_FAILSAFE_VERSION "0d60ffd54144f897926e9edb9569e87c2d289510" CACHE STRING "failsafe version/tag")
+# swaps, scoped_log_capture for tests, type names under a clangd that emulates GCC, and an
+# installed package that ships its header-only dependencies (termcolor, tl::expected).
+set(NEUTRINO_FAILSAFE_VERSION "41f4de43302545bb6b768be4233bd7a26ac9807d" CACHE STRING "failsafe version/tag")
 
 function(neutrino_fetch_failsafe)
     if(TARGET neutrino::failsafe OR TARGET failsafe)
