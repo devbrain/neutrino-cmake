@@ -1,18 +1,41 @@
 # expected
 
-std::expected backport for C++11/14/17.
+std::expected backport (tl::expected), the fallback behind `failsafe::expected`.
 
 ## Target
 
-`tl::expected`
+`tl::expected`, a header-only `INTERFACE` target. Its header is a system include.
 
-## Usage
+## Who uses it
 
-```cmake
-include(${NEUTRINO_CMAKE_DIR}/deps/expected.cmake)
-neutrino_fetch_expected()
+failsafe, and only failsafe. `<failsafe/expected.hh>` makes `failsafe::expected`
+`std::expected` when the standard library has it (C++23), and `tl::expected`
+otherwise. failsafe fetches tl::expected and links it, so every library that links
+failsafe has it.
 
-target_link_libraries(mylib PRIVATE tl::expected)
+Libraries do not link `tl::expected` or include `<tl/expected.hpp>`. They use
+`failsafe::expected`, usually through an alias header of their own:
+
+```cpp
+// mylib/expected.hh
+#pragma once
+#include <failsafe/expected.hh>
+
+namespace mylib {
+    template<typename T, typename E = failsafe::error_type>
+    using expected = failsafe::expected<T, E>;
+    using failsafe::make_unexpected;
+}
+```
+
+```cpp
+mylib::expected<int, std::string> parse_int(const std::string& s) {
+    try {
+        return std::stoi(s);
+    } catch (...) {
+        return mylib::make_unexpected("Invalid integer: " + s);
+    }
+}
 ```
 
 ## Version
@@ -23,30 +46,12 @@ set(NEUTRINO_EXPECTED_VERSION "1.1.0" CACHE STRING "")
 
 ## Notes
 
-- Header-only library
-- Provides `tl::expected<T, E>` for error handling
-- Similar to C++23 `std::expected`
-
-## Example
-
-```cpp
-#include <tl/expected.hpp>
-
-tl::expected<int, std::string> parse_int(const std::string& s) {
-    try {
-        return std::stoi(s);
-    } catch (...) {
-        return tl::unexpected("Invalid integer: " + s);
-    }
-}
-
-auto result = parse_int("42");
-if (result) {
-    std::cout << "Value: " << *result << "\n";
-} else {
-    std::cout << "Error: " << result.error() << "\n";
-}
-```
+- Only the header is used: expected's own `CMakeLists.txt` is not run. It calls
+  `include(CTest)`, which would add the CTest dashboard targets (`Nightly*`,
+  `Experimental*`, `Continuous*`) and `BUILD_TESTING=ON` to every project, and it
+  installs a package of its own.
+- A project that installs `tl::expected` in its own export set (failsafe) installs
+  `include/tl/expected.hpp` with it.
 
 ## Links
 
