@@ -25,6 +25,8 @@ set(NEUTRINO_TERMCOLOR_VERSION "2.1.0" CACHE STRING "")
 
 - Header-only library
 - Downloads single header from GitHub
+- No package of its own: a project that installs `termcolor::termcolor` in its own
+  export set (failsafe) installs `include/termcolor/termcolor.hpp` with it.
 
 ## Example
 

@@ -2,6 +2,10 @@
 # termcolor.cmake - Terminal color output library
 # =============================================================================
 # Target: termcolor::termcolor
+#
+# Header-only, with no package of its own: a project that installs
+# termcolor::termcolor in its own export set (failsafe) installs
+# include/termcolor/termcolor.hpp as well.
 # =============================================================================
 
 include_guard(GLOBAL)
@@ -17,6 +21,7 @@ function(neutrino_fetch_termcolor)
     message(STATUS "[Neutrino] Fetching termcolor ${NEUTRINO_TERMCOLOR_VERSION}...")
 
     include(FetchContent)
+    include(GNUInstallDirs)
 
     # Download just the header file
     FetchContent_Declare(termcolor
@@ -36,5 +41,8 @@ function(neutrino_fetch_termcolor)
     # Create interface library
     add_library(termcolor INTERFACE)
     add_library(termcolor::termcolor ALIAS termcolor)
-    target_include_directories(termcolor INTERFACE "${termcolor_SOURCE_DIR}")
+    target_include_directories(termcolor INTERFACE
+        $<BUILD_INTERFACE:${termcolor_SOURCE_DIR}>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+    )
 endfunction()
