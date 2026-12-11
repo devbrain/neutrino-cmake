@@ -44,6 +44,7 @@ target_link_libraries(mylib PUBLIC neutrino::failsafe)
 | [mz-explode](mz-explode.md) | `neutrino::mzexplode` | MZ decompression |
 | [datascript](datascript.md) | `neutrino::datascript` | Binary parser generator |
 | [sdlpp](sdlpp.md) | `neutrino::sdlpp` | C++ SDL3 wrapper |
+| [nuklearpp](nuklearpp.md) | `neutrino::nuklearpp`, `neutrino::nuklearpp_ui` | C++ Nuklear GUI and toolkit |
 
 ## Version Control
 
