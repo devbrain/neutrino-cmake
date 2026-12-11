@@ -360,8 +360,9 @@ Declare a single option, registering it for the per-component summary
 printer (neutrino_print_summary).
 
 The var name must follow the NEUTRINO_<COMP>_<CATEGORY>_<NAME> convention.
-The component name is extracted from positions 2..(N-2) of the underscore
-split, so any name shape works as long as the NEUTRINO_ prefix is present.
+The component is what lies between the NEUTRINO_ prefix and a known category
+token (BUILD, ENABLE, ...) followed by a name; it may hold underscores and may
+itself be NEUTRINO (NEUTRINO_NEUTRINO_ENABLE_UI).
 
 If GROUP is given, the option's effective default is the *current value*
 of that group variable — not the literal <default>. This makes meta-flag
@@ -424,7 +425,11 @@ function(neutrino_option VAR_NAME DESCRIPTION DEFAULT)
     set(_known_categories
         DECOMPRESSOR BUILD ENABLE USE INSTALL CODEC FORMAT)
 
-    string(REGEX REPLACE "^NEUTRINO_" "" _stripped "${VAR_NAME}")
+    # One prefix only. Under policy CMP0186 OLD (the default below CMake 4.1, and what
+    # neutrino's cmake_minimum_required gives), REGEX REPLACE anchors `^` again after each
+    # replacement, so "^NEUTRINO_" alone would also strip the component of
+    # NEUTRINO_NEUTRINO_* options; matching the whole name replaces once under either.
+    string(REGEX REPLACE "^NEUTRINO_(.*)$" "\\1" _stripped "${VAR_NAME}")
     set(_comp_name "")
     set(_matched_category "")
     foreach(_cat IN LISTS _known_categories)
