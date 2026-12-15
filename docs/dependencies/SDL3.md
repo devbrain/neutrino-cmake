@@ -25,7 +25,7 @@ neutrino_fetch_SDL3(SHARED)  # Force shared linking
 ## Version
 
 ```cmake
-set(NEUTRINO_SDL3_VERSION "3.2.8" CACHE STRING "")
+set(NEUTRINO_SDL3_VERSION "3.4.22" CACHE STRING "")
 ```
 
 ## Notes
