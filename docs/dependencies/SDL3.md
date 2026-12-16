@@ -30,8 +30,10 @@ set(NEUTRINO_SDL3_VERSION "3.4.22" CACHE STRING "")
 
 ## Notes
 
-- Tries system package first via find_package
-- Falls back to FetchContent if not found
+- Tries a system package first via find_package, if it is 3.4.22 or newer: the
+  first release whose software renderer blends premultiplied textured triangles.
+  An older one is passed over.
+- Falls back to FetchContent if none is found
 - Built as static library by default
 
 ## Example

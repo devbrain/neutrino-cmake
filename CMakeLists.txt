@@ -115,6 +115,24 @@ if(NEUTRINO_CMAKE_BUILD_TESTS)
     set_tests_properties(module_results_clean PROPERTIES FIXTURES_SETUP scopes_fresh)
     set_tests_properties(module_results_visible_everywhere PROPERTIES FIXTURES_REQUIRED scopes_fresh)
 
+    # -------------------------------------------------------------------------
+    # Test 6: A system SDL3 is used from 3.4.22 on; an older one is passed over
+    # for the fetch (a stand-in source tree here, so nothing is downloaded)
+    # -------------------------------------------------------------------------
+    foreach(_case "3.4.0;fetched" "3.4.20;fetched" "3.4.22;system" "3.6.0;system")
+        list(GET _case 0 _version)
+        list(GET _case 1 _expect)
+        add_test(
+            NAME "sdl3_system_${_version}_${_expect}"
+            COMMAND ${CMAKE_COMMAND}
+                -DNEUTRINO_CMAKE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/cmake
+                -DSYSTEM_SDL3_VERSION=${_version}
+                -DEXPECT=${_expect}
+                -S "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tests/sdl3_system"
+                -B "${CMAKE_CURRENT_BINARY_DIR}/test-sdl3-system-${_version}"
+        )
+    endforeach()
+
     add_test(NAME local_ci_runner
         COMMAND ${Python3_EXECUTABLE} -m unittest discover
             -s "${CMAKE_CURRENT_SOURCE_DIR}/scripts/tests" -v

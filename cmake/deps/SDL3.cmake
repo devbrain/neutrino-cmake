@@ -16,11 +16,16 @@ function(neutrino_fetch_SDL3)
         return()
     endif()
 
-    # First try to find system SDL3
-    find_package(SDL3 QUIET CONFIG)
+    # First try a system SDL3, if it is new enough: 3.4.22 is the first whose
+    # software renderer blends premultiplied textured triangles (neutrino's
+    # layers drawn through meshes). An older one is passed over for the fetch.
+    find_package(SDL3 3.4.22 QUIET CONFIG)
     if(TARGET SDL3::SDL3)
-        message(STATUS "[Neutrino] Using system SDL3")
+        message(STATUS "[Neutrino] Using system SDL3 ${SDL3_VERSION}")
         return()
+    endif()
+    if(SDL3_CONSIDERED_VERSIONS)
+        message(STATUS "[Neutrino] System SDL3 ${SDL3_CONSIDERED_VERSIONS} is older than 3.4.22: not used")
     endif()
 
     # Fetch from source
