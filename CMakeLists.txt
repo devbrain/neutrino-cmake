@@ -133,6 +133,16 @@ if(NEUTRINO_CMAKE_BUILD_TESTS)
         )
     endforeach()
 
+    foreach(_case parent default ON OFF)
+        add_test(NAME "bstream_${_case}"
+            COMMAND ${CMAKE_COMMAND}
+                -DNEUTRINO_CMAKE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/cmake
+                -DSCENARIO=${_case}
+                -S "${CMAKE_CURRENT_SOURCE_DIR}/cmake/tests/bstream"
+                -B "${CMAKE_CURRENT_BINARY_DIR}/test-bstream-${_case}"
+        )
+    endforeach()
+
     add_test(NAME local_ci_runner
         COMMAND ${Python3_EXECUTABLE} -m unittest discover
             -s "${CMAKE_CURRENT_SOURCE_DIR}/scripts/tests" -v

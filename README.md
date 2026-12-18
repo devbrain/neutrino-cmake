@@ -86,6 +86,7 @@ Located in `cmake/deps/`. See [dependencies overview](docs/dependencies/) for fu
 | [`SDL2.cmake`](docs/dependencies/SDL2.md) | `SDL2::SDL2` | SDL2 |
 | [`SDL3.cmake`](docs/dependencies/SDL3.md) | `SDL3::SDL3` | SDL3 |
 | [`imgui.cmake`](docs/dependencies/imgui.md) | `imgui::imgui` | Dear ImGui |
+| [`bstream.cmake`](docs/dependencies/bstream.md) | `neutrino::bstream` | Binary readers and writers |
 | [`failsafe.cmake`](docs/dependencies/failsafe.md) | `neutrino::failsafe` | Error handling |
 | [`euler.cmake`](docs/dependencies/euler.md) | `neutrino::euler` | Line rasterization |
 | [`mio.cmake`](docs/dependencies/mio.md) | `neutrino::mio` | Memory-mapped I/O |

@@ -36,6 +36,7 @@ target_link_libraries(mylib PUBLIC neutrino::failsafe)
 
 | Recipe | Target | Description |
 |--------|--------|-------------|
+| [bstream](bstream.md) | `neutrino::bstream` | Binary readers and writers |
 | [failsafe](failsafe.md) | `neutrino::failsafe` | Error handling & logging |
 | [euler](euler.md) | `neutrino::euler` | Line rasterization |
 | [mio](mio.md) | `neutrino::mio` | Memory-mapped I/O |
